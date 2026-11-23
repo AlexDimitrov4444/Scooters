@@ -1,10 +1,18 @@
-﻿@model Product
+﻿@* ============================================================================
+   Изглед за детайли на продукт (Product/Details).
+   @model: Product — конкретният продукт, предаден от контролера.
+   Показва едро снимка/визуализация и пълна информация: име, описание, цена, характеристики.
+   ============================================================================ *@
+@model Product
 @{
+    // Заглавие на страницата = името на продукта (показва се в <title> чрез _Layout.cshtml)
     ViewData["Title"] = Model.Name;
 }
 
+@* Карта с две колони: отляво — снимка на продукта, отдясно — данните *@
 <div class="card scooter-card">
     <div class="row g-0">
+        @* Лява колона: показваме снимката, ако има ImageUrl, иначе голям визуален заместител *@
         @if (!string.IsNullOrEmpty(Model.ImageUrl))
         {
             <div class="col-md-5">
@@ -17,6 +25,7 @@
             <div class="col-md-5 scooter-visual-lg">🛴</div>
         }
 
+        @* Дясна колона: текстовите данни за продукта *@
         <div class="col-md-7">
             <div class="card-body p-4">
                 <p class="text-muted text-uppercase small mb-1">Електрическа тротинетка</p>
@@ -24,6 +33,7 @@
                 <p class="lead">@Model.Description</p>
                 <p class="price-tag mb-3">@Model.Price.ToString("0.00") eur.</p>
 
+                @* Списък с характеристики (пробег и максимална скорост) *@
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Пробег</dt>
                     <dd class="col-sm-8">@Model.RangeKm км с едно зареждане</dd>
@@ -32,7 +42,9 @@
                     <dd class="col-sm-8">@Model.MaxSpeedKmh км/ч</dd>
                 </dl>
 
+                @* Линк за връщане към каталога (Product/Index) *@
                 <a class="btn btn-dark mt-4" asp-action="Index">Назад към каталога</a>
+                @* Само за Admin: бутон към редакцията на този продукт (Product/Edit с id) *@
                 @if (User.IsInRole("Admin"))
                 {
                     <a class="btn btn-warning mt-4 ms-2"

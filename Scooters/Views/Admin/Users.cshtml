@@ -1,8 +1,12 @@
-﻿@model List<Scooters.Models.AdminUserViewModel>
+﻿@* Изглед със списъка на потребителите в админ панела.
+   @model указва, че изгледът получава списък с потребители (List<Scooters.Models.AdminUserViewModel>). *@
+@model List<Scooters.Models.AdminUserViewModel>
 @{
+    // Заглавие на страницата, показвано в таба на браузъра.
     ViewData["Title"] = "Потребители";
 }
 
+@* Навигационни бутони на админ панела. Активната страница (Потребители) е с btn-dark. *@
 <div class="d-flex gap-2 mb-4 flex-wrap">
     <a href="/Admin" class="btn btn-outline-secondary btn-sm">🏠 Дашборд</a>
     <a asp-controller="Admin" asp-action="Orders"   class="btn btn-outline-secondary btn-sm">📋 Поръчки</a>
@@ -10,8 +14,10 @@
     <a asp-controller="Admin" asp-action="Users"    class="btn btn-dark btn-sm">👥 Потребители</a>
 </div>
 
+@* Заглавие на страницата с потребителите. *@
 <h2 class="mb-4">👥 Потребители</h2>
 
+@* Таблица с потребителите — имена, имейл, роля и брой поръчки. *@
 <div class="card shadow-sm">
     <div class="card-body p-0">
         <table class="table table-hover mb-0">
@@ -26,10 +32,12 @@
             <tbody>
                 @foreach (var user in Model)
                 {
+                    @* Ред за всеки потребител. *@
                     <tr>
                         <td class="ps-3">@user.FullName</td>
                         <td>@user.Email</td>
                         <td class="text-center">
+                            @* Ако потребителят е администратор, показваме червен badge „Админ“, иначе сив „Потребител“. *@
                             @if (user.IsAdmin)
                             {
                                 <span class="badge bg-danger">Админ</span>

@@ -1,7 +1,11 @@
-﻿@model Scooters.Models.Order
+﻿@* Изглед с детайлите на една поръчка в админ панела.
+   @model указва, че изгледът получава един обект Scooters.Models.Order. *@
+@model Scooters.Models.Order
 @{
     ViewData["Title"] = "Детайли на поръчка";
+    // Кратък номер — първите 8 символа от Id-то на поръчката, с главни букви.
     var shortId = Model.Id.ToString().Substring(0, 8).ToUpper();
+    // Съответствие между статус и цвят на badge (bc) и етикет на български (lbl).
     var (bc, lbl) = Model.Status switch
     {
         Scooters.Models.OrderStatus.Pending    => ("secondary", "Изчакваща"),
@@ -13,6 +17,7 @@
     };
 }
 
+@* Навигационни бутони на админ панела. Активната страница (Поръчки) е с btn-dark. *@
 <div class="d-flex gap-2 mb-4 flex-wrap">
     <a href="/Admin" class="btn btn-outline-secondary btn-sm">🏠 Дашборд</a>
     <a asp-controller="Admin" asp-action="Orders"   class="btn btn-dark btn-sm">📋 Поръчки</a>
@@ -20,13 +25,16 @@
     <a asp-controller="Admin" asp-action="Users"    class="btn btn-outline-secondary btn-sm">👥 Потребители</a>
 </div>
 
+@* Заглавие с кратък номер на поръчката и badge с текущия ѝ статус. *@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Поръчка <span class="text-muted">#@shortId</span></h2>
     <span class="badge bg-@bc fs-6">@lbl</span>
 </div>
 
+@* Двуколонен ред: лява колона с артикулите, дясна колона с доставка, статус и клиент. *@
 <div class="row g-4">
     <div class="col-lg-8">
+        @* Карта с таблица на артикулите в поръчката. *@
         <div class="card shadow-sm mb-3">
             <div class="card-header fw-semibold">🛒 Артикули</div>
             <div class="card-body p-0">
@@ -42,6 +50,7 @@
                     <tbody>
                         @foreach (var item in Model.Items)
                         {
+                            @* Ред за всеки артикул: продукт, количество, единична цена и изчислена сума (цена × количество). *@
                             <tr>
                                 <td class="ps-3">@item.ProductName</td>
                                 <td class="text-center">@item.Quantity</td>
@@ -62,6 +71,7 @@
     </div>
 
     <div class="col-lg-4">
+        @* Карта с данните за доставка на поръчката. *@
         <div class="card shadow-sm mb-3">
             <div class="card-header fw-semibold">🚚 Доставка</div>
             <div class="card-body">
@@ -72,12 +82,15 @@
             </div>
         </div>
 
+        @* Карта за промяна на статуса на поръчката чрез POST форма към действието UpdateStatus. *@
         <div class="card shadow-sm mb-3">
             <div class="card-header fw-semibold">📋 Промени статус</div>
             <div class="card-body">
                 <form asp-controller="Admin" asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                    @* Скрит анти-подправка (anti-forgery) токен за защита на POST заявката. *@
                     @Html.AntiForgeryToken()
                     @{
+                        // Списък с възможните статуси; предварително избраният е текущият статус на поръчката.
                         var statusOptions = new SelectList(new[]
                         {
                             new { Value = "Pending",    Text = "Изчакваща"   },
@@ -87,12 +100,14 @@
                             new { Value = "Cancelled",  Text = "Отказана"    },
                         }, "Value", "Text", Model.Status.ToString());
                     }
+                    @* Падащо меню за избор на нов статус и бутон за запис. *@
                     @Html.DropDownList("status", statusOptions, new { @class = "form-select mb-2" })
                     <button type="submit" class="btn btn-primary w-100">Запази</button>
                 </form>
             </div>
         </div>
 
+        @* Карта с информация за клиента, направил поръчката. *@
         <div class="card shadow-sm">
             <div class="card-header fw-semibold">👤 Клиент</div>
             <div class="card-body">
@@ -104,5 +119,6 @@
     </div>
 </div>
 
+@* Връзка обратно към списъка с всички поръчки. *@
 <a asp-controller="Admin" asp-action="Orders" class="btn btn-outline-secondary mt-3">← Всички поръчки</a>
 

@@ -1,0 +1,27 @@
+﻿@* ============================================================================
+   Изглед за грешка 403 (AccessDenied) — показва се при липса на права за достъп.
+   Няма @model — страницата е статична.
+   ============================================================================ *@
+@{
+    // Заглавие на страницата — показва се в <title> чрез _Layout.cshtml
+    ViewData["Title"] = "Нямате достъп";
+}
+
+@* Центриран блок с едър емоджи-знак и номер на грешката *@
+<div class="text-center py-5">
+    <div style="font-size:6rem; line-height:1;">🚫</div>
+    <h1 class="display-4 fw-bold mt-3" style="color:#ef4444;">403</h1>
+    <h2 class="h4 mb-3">Нямате достъп до тази страница</h2>
+    <p class="text-muted mb-4">
+        Трябват ви администраторски права за тази секция.
+    </p>
+    @* Бутони за връщане към началото и (за невлезли) линк за вход *@
+    <div class="d-flex justify-content-center gap-3">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">🏠 Начало</a>
+        @* Линкът за вход се показва само ако потребителят не е автентикиран *@
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">🔑 Вход</a>
+        }
+    </div>
+</div>

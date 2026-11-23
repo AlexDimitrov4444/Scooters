@@ -8,11 +8,13 @@ namespace Scooters.Data
     public class AppDbContext : DbContext
     {
         // Конструктор — приема настройки (connection string, provider и т.н.) от dependency injection
+        // Опциите се предават на базовия конструктор на DbContext чрез base(options)
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
         // Таблица с продукти (тротинетки) в базата данни
+        // null! потиска предупреждението на компилатора — EF Core попълва DbSet сам
         public DbSet<Product> Products { get; set; } = null!;
 
         // Таблица с потребители в базата данни
@@ -25,6 +27,7 @@ namespace Scooters.Data
         public DbSet<OrderItem> OrderItems { get; set; } = null!;
 
         // Метод за допълнителна конфигурация на модела при създаване на базата
+        // Тук се настройват индекси, връзки между таблиците и поведение при изтриване
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Задаваме уникален индекс на полето Email в таблицата Users

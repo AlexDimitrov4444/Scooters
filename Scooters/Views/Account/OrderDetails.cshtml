@@ -1,7 +1,12 @@
+@* Изглед с детайлите на една поръчка на текущо влезлия потребител.
+   @model указва, че изгледът получава един обект Scooters.Models.Order. *@
 @model Scooters.Models.Order
 @{
+    // Заглавие на страницата, показвано в таба на браузъра.
     ViewData["Title"] = "Детайли на поръчка";
+    // Кратък номер — първите 8 символа от Id-то на поръчката, с главни букви.
     var shortId = Model.Id.ToString().Substring(0, 8).ToUpper();
+    // Съответствие между статус и цвят на badge (badgeClass) и етикет (label).
     var (badgeClass, label) = Model.Status switch
     {
         Scooters.Models.OrderStatus.Pending    => ("secondary", "Изчакваща"),
@@ -13,13 +18,16 @@
     };
 }
 
+@* Заглавие с кратък номер на поръчката и badge с текущия ѝ статус. *@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Поръчка <span class="text-muted">#@shortId</span></h2>
     <span class="badge bg-@badgeClass fs-6">@label</span>
 </div>
 
+@* Двуколонен ред: лява колона с артикулите, дясна колона с доставка и информация. *@
 <div class="row g-4">
     <div class="col-lg-8">
+        @* Карта с таблица на артикулите в поръчката. *@
         <div class="card shadow-sm mb-3">
             <div class="card-header fw-semibold">🛒 Артикули</div>
             <div class="card-body p-0">
@@ -35,6 +43,7 @@
                     <tbody>
                         @foreach (var item in Model.Items)
                         {
+                            @* Ред за всеки артикул: продукт, количество, единична цена и изчислена сума (цена × количество). *@
                             <tr>
                                 <td class="ps-3">@item.ProductName</td>
                                 <td class="text-center">@item.Quantity</td>
@@ -55,6 +64,7 @@
     </div>
 
     <div class="col-lg-4">
+        @* Карта с данните за доставка на поръчката. *@
         <div class="card shadow-sm mb-3">
             <div class="card-header fw-semibold">🚚 Доставка</div>
             <div class="card-body">
@@ -64,6 +74,7 @@
                 <p class="mb-0">🏙 @Model.City</p>
             </div>
         </div>
+        @* Карта с информация за датата на поръчката. *@
         <div class="card shadow-sm">
             <div class="card-header fw-semibold">📅 Информация</div>
             <div class="card-body">
@@ -74,4 +85,5 @@
     </div>
 </div>
 
+@* Връзка обратно към списъка с поръчките на потребителя. *@
 <a asp-controller="Account" asp-action="Orders" class="btn btn-outline-secondary mt-3">← Всички поръчки</a>

@@ -1,8 +1,12 @@
-﻿@model List<Scooters.Models.Product>
+﻿@* Изглед със списъка с продукти (тротинетки) в админ панела.
+   @model указва, че изгледът получава списък с продукти (List<Scooters.Models.Product>). *@
+@model List<Scooters.Models.Product>
 @{
+    // Заглавие на страницата, показвано в таба на браузъра.
     ViewData["Title"] = "Продукти";
 }
 
+@* Навигационни бутони на админ панела. Активната страница (Продукти) е с btn-dark. *@
 <div class="d-flex gap-2 mb-4 flex-wrap">
     <a href="/Admin" class="btn btn-outline-secondary btn-sm">🏠 Дашборд</a>
     <a asp-controller="Admin" asp-action="Orders"   class="btn btn-outline-secondary btn-sm">📋 Поръчки</a>
@@ -10,11 +14,13 @@
     <a asp-controller="Admin" asp-action="Users"    class="btn btn-outline-secondary btn-sm">👥 Потребители</a>
 </div>
 
+@* Заглавие и бутон за добавяне на нов продукт (води към действието Create на Product контролера). *@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>📦 Продукти</h2>
     <a asp-controller="Product" asp-action="Create" class="btn btn-success">+ Добави продукт</a>
 </div>
 
+@* Таблица с продуктите — модел, цена, пробег, максимална скорост и действия. *@
 <div class="card shadow-sm">
     <div class="card-body p-0">
         <table class="table table-hover mb-0">
@@ -30,8 +36,10 @@
             <tbody>
                 @foreach (var product in Model)
                 {
+                    @* Ред за всеки продукт. *@
                     <tr>
                         <td class="ps-3">
+                            @* Ако продуктът има зададено изображение, показваме миниатюра преди името му. *@
                             @if (product.ImageUrl != null)
                             {
                                 <img src="@product.ImageUrl" alt="@product.Name" style="width:40px;height:30px;object-fit:cover;border-radius:4px;" class="me-2" />
@@ -41,11 +49,14 @@
                         <td class="text-end">@product.Price.ToString("F2")</td>
                         <td class="text-center">@product.RangeKm</td>
                         <td class="text-center">@product.MaxSpeedKmh</td>
+                        @* Действия върху продукта: връзка за редактиране и форма за изтриване. *@
                         <td class="text-center">
                             <a asp-controller="Product" asp-action="Edit" asp-route-id="@product.Id"
                                class="btn btn-sm btn-outline-primary me-1">✏ Редактирай</a>
+                            @* Форма за изтриване; преди изпращане иска потвърждение чрез confirm(). *@
                             <form asp-controller="Product" asp-action="Delete" method="post" class="d-inline"
                                   onsubmit="return confirm('Изтриване на @product.Name?')">
+                                @* Скрит анти-подправка (anti-forgery) токен за защита на POST заявката. *@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@product.Id" />
                                 <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Изтрий</button>

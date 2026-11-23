@@ -1,37 +1,55 @@
-﻿@model IEnumerable<Product>
+﻿@* ============================================================================
+   Начален изглед (Home/Index) — началната страница на приложението VoltRide.
+   @model: IEnumerable<Product> — колекция от всички продукти (електрически тротинетки).
+   Съдържа hero банер със статистики и кратка секция с „популярни" модели (до 4 броя).
+   ============================================================================ *@
+@model IEnumerable<Product>
 @{
+    // Заглавие на страницата — показва се в <title> чрез _Layout.cshtml
     ViewData["Title"] = "Начало";
+    // Материализираме модела в List, за да обхождаме и четем статистики от него
     var products = Model.ToList();
+    // Общ брой модели в каталога — използва се в банера и в проверките по-долу
     var count = products.Count;
 }
 
+@* Hero банер: основен визуален блок с промоционален текст и бутони за действие *@
 <section class="hero-banner mb-5">
     <div class="hero-copy">
         <p class="hero-kicker">Електрическа мобилност</p>
         <h1>VoltRide — електрически тротинетки за града</h1>
         <p class="lead">Леки, бързи и готови за ежедневието. Разгледайте каталога или влезте в профила си.</p>
 
+        @* Основен бутон — води към каталога с всички тротинетки (Product/Index) *@
         <a class="btn btn-warning btn-lg me-2" asp-controller="Product" asp-action="Index">Каталог</a>
+        @* Само за роля Admin: бутон за добавяне на нов модел (Product/Create) *@
         @if (User.IsInRole("Admin"))
         {
             <a class="btn btn-outline-light btn-lg" asp-controller="Product" asp-action="Create">+ Добави модел</a>
         }
+        @* За невлезли потребители (без валидна автентикация): бутон за вход (Account/Login) *@
         else if (User.Identity?.IsAuthenticated != true)
         {
             <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">Вход</a>
         }
 
+        @* Статистики в банера, изчислени от заредените продукти *@
         <div class="hero-stats">
+            @* Общ брой модели в каталога *@
             <div class="hero-stat">
                 <strong>@count</strong>
                 <span>модела в каталога</span>
             </div>
+            @* Статистики за цена/пробег се показват само ако има поне един продукт
+               (иначе Min/Max биха хвърлили грешка върху празна колекция) *@
             @if (count > 0)
             {
+                @* Начална (минимална) цена сред всички продукти *@
                 <div class="hero-stat">
                     <strong>@products.Min(p => p.Price).ToString("0") eur.</strong>
                     <span>начална цена</span>
                 </div>
+                @* Най-дълъг пробег (максимум RangeKm) сред всички продукти *@
                 <div class="hero-stat">
                     <strong>@products.Max(p => p.RangeKm) км</strong>
                     <span>най-дълъг пробег</span>
@@ -41,11 +59,13 @@
     </div>
 </section>
 
+@* Заглавен ред на секцията с кратка извадка от моделите и линк към пълния каталог *@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 mb-0">Популярни модели</h2>
     <a asp-controller="Product" asp-action="Index">Виж всички →</a>
 </div>
 
+@* Ако няма продукти — показваме празно състояние (empty state) вместо карти *@
 @if (!products.Any())
 {
     <div class="empty-state">
@@ -56,11 +76,13 @@
 }
 else
 {
+    @* Решетка с карти — показваме само първите 4 продукта (Take(4)) *@
     <div class="row g-4">
         @foreach (var item in products.Take(4))
         {
             <div class="col-md-6 col-lg-3">
                 <div class="card scooter-card h-100">
+                    @* Медиен блок: снимка на продукта, ако има зададен ImageUrl, иначе визуален заместител *@
                     <div class="scooter-media">
                         @if (!string.IsNullOrEmpty(item.ImageUrl))
                         {
@@ -71,6 +93,8 @@ else
                             <div class="scooter-visual h-100">🛴</div>
                         }
 
+                        @* Само за Admin: форма за бърза смяна на снимката (Product/UploadImage)
+                           с multipart/form-data заради качването на файл *@
                         @if (User.IsInRole("Admin"))
                         {
                             <form asp-controller="Product" asp-action="UploadImage" asp-route-id="@item.Id"
@@ -86,22 +110,29 @@ else
                         }
                     </div>
 
+                    @* Текстово съдържание на картата: име, описание, цена и основни характеристики *@
                     <div class="card-body d-flex flex-column">
                         <h3 class="h5">@item.Name</h3>
                         <p class="text-muted small">@item.Description</p>
                         <p class="price-tag mb-1">@item.Price.ToString("0.00") eur.</p>
+                        @* Спецификации: пробег и максимална скорост *@
                         <p class="small mb-3">
                             <span class="spec-badge">@item.RangeKm км</span>
                             <span class="spec-badge">@item.MaxSpeedKmh км/ч</span>
                         </p>
+                        @* Ред с действия върху продукта *@
                         <div class="mt-auto d-flex flex-wrap gap-1">
+                            @* Линк към детайлите на продукта (Product/Details) *@
                             <a class="btn btn-sm btn-dark"
                                asp-controller="Product" asp-action="Details" asp-route-id="@item.Id">Детайли</a>
+                            @* Форма за добавяне в кошницата (Cart/AddToCart) — POST със скрит productId
+                               и анти-фалшификационен токен за защита *@
                             <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
                                 <input type="hidden" name="productId" value="@item.Id" />
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="btn btn-sm btn-warning">🛒</button>
                             </form>
+                            @* Само за Admin: линк към редакцията на продукта (Product/Edit) *@
                             @if (User.IsInRole("Admin"))
                             {
                                 <a class="btn btn-sm btn-outline-primary"

@@ -7,6 +7,9 @@ namespace Scooters.Data
     // Изпълнява се само веднъж — когато таблиците са празни
     public static class DbSeeder
     {
+        // Методът Seed се извиква веднъж при стартиране на приложението.
+        // Ако съответните таблици са празни, добавя начални (демонстрационни) данни.
+        // Параметър: context — вече отвореният AppDbContext, чрез който се записва в базата.
         public static void Seed(AppDbContext context)
         {
             // Проверяваме дали вече има продукти — ако има, не добавяме нови
@@ -59,6 +62,7 @@ namespace Scooters.Data
             // Проверяваме дали вече има потребители — ако има, не добавяме нови
             if (!context.Users.Any())
             {
+                // Хешер за пароли (използва се за хеширане на паролата по-долу)
                 var hasher = new PasswordHasher<User>();
 
                 // Създаваме демо потребител за тестване
@@ -69,6 +73,7 @@ namespace Scooters.Data
                     Email = "demo@volt.bg",
                     PasswordHash = string.Empty  // Временно празно — ще се хешира по-долу
                 };
+                // Демо потребителят не е администратор
                 demo.IsAdmin = false;
 
                 // Хешираме паролата преди запис (никога не пазим пароли в чист текст)
@@ -80,6 +85,7 @@ namespace Scooters.Data
             // Добавяме администраторски акаунт ако не съществува
             if (!context.Users.Any(u => u.Email == "admin@scooters.bg"))
             {
+                // Нов хешер за администратора (хешира паролата му по-долу)
                 var hasher = new PasswordHasher<User>();
                 var admin = new User
                 {

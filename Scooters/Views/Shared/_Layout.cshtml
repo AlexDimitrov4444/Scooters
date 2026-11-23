@@ -1,39 +1,59 @@
-﻿<!DOCTYPE html>
+﻿@* ============================================================================
+   Основен layout (_Layout.cshtml) — общата обвивка на всички страници.
+   Съдържа <head> (мета данни, заглавие, CSS), навигацията, банерите от TempData,
+   @RenderBody() (мястото, където се вмъква конкретният изглед), футъра и JS скриптовете.
+   ============================================================================ *@
+<!DOCTYPE html>
 <html lang="bg">
+@* Заглавна част: кодировка, viewport, SEO описание и връзки към стиловете *@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="VoltRide — каталог с електрически тротинетки за града." />
+    @* Заглавие на таба: ViewData["Title"] от конкретния изглед + името на приложението *@
     <title>@ViewData["Title"] - VoltRide</title>
+    @* Bootstrap и собствените стилове; asp-append-version добавя версия за кеш-контрол *@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    @* Линк за достъпност „Към съдържанието" — прескача навигацията към #main *@
     <a class="skip-link" href="#main">Към съдържанието</a>
+    @* Хедър с основната навигация, обща за всички страници *@
     <header>
+        @* Навигационна лента (свива се на мобилни устройства чрез navbar-toggler) *@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark volt-nav">
             <div class="container">
+                @* Логото/марката — връща към началната страница (Home/Index) *@
                 <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">⚡ VoltRide</a>
+                @* Бутон за отваряне/затваряне на менюто на малки екрани *@
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                         aria-controls="navbarNav" aria-expanded="false" aria-label="Меню">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between" id="navbarNav">
+                    @* Основен списък с навигационните връзки (лява част) *@
                     <ul class="navbar-nav flex-grow-1">
+                        @* „Начало" — класът "active" се добавя, когато сме на Home/Index,
+                           чрез четене на текущите route стойности (controller/action) *@
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : null)"
                                asp-controller="Home" asp-action="Index">Начало</a>
                         </li>
+                        @* „Тротинетки" — активен, когато текущият контролер е Product *@
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Product" ? "active" : null)"
                                asp-controller="Product" asp-action="Index">Тротинетки</a>
                         </li>
+                        @* „Кошница" с бадж, показващ броя артикули *@
                         <li class="nav-item">
                             @{
+                                // Четем кошницата от сесията (записана като JSON низ под ключ "Cart")
                                 var cartJson = Context.Session.GetString("Cart");
                                 var cartCount = 0;
                                 if (cartJson != null)
                                 {
+                                    // Десериализираме списъка артикули и сумираме количествата
                                     var cartItems = System.Text.Json.JsonSerializer.Deserialize<List<Scooters.Models.CartItem>>(cartJson);
                                     cartCount = cartItems?.Sum(i => i.Quantity) ?? 0;
                                 }
@@ -41,12 +61,14 @@
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cart" ? "active" : null)"
                                asp-controller="Cart" asp-action="Index">
                                 Кошница 🛒
+                                @* Баджът се показва само ако в кошницата има поне един артикул *@
                                 @if (cartCount > 0)
                                 {
                                     <span class="badge bg-warning text-dark ms-1">@cartCount</span>
                                 }
                             </a>
                         </li>
+                        @* „Моите поръчки" — вижда се само за влезли (автентикирани) потребители *@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
@@ -54,6 +76,7 @@
                                    asp-controller="Account" asp-action="Orders">📦 Моите поръчки</a>
                             </li>
                         }
+                        @* „Админ панел" — вижда се само за потребители с роля Admin *@
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
@@ -62,19 +85,23 @@
                             </li>
                         }
                     </ul>
+                    @* Дясна част на навигацията: потребителски действия (вход/изход) *@
                     <ul class="navbar-nav">
+                        @* За влезли потребители: поздрав с име и бутон за изход *@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
                                 <span class="nav-link">Здравей, @User.Identity.Name</span>
                             </li>
                             <li class="nav-item">
+                                @* Изходът е POST форма с анти-фалшификационен токен (защита срещу CSRF) *@
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-outline-light btn-sm mt-1">Изход</button>
                                 </form>
                             </li>
                         }
+                        @* За невлезли потребители: линкове за вход и регистрация *@
                         else
                         {
                             <li class="nav-item">
@@ -89,8 +116,10 @@
             </div>
         </nav>
     </header>
+    @* Основен контейнер със съдържанието на конкретната страница *@
     <div class="container py-4 site-main">
         <main id="main" role="main" class="pb-3">
+            @* Банер за успешно съобщение — идва от TempData["Success"] (например след запис) *@
             @if (TempData["Success"] is string success)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -98,6 +127,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
                 </div>
             }
+            @* Банер за грешка — идва от TempData["Error"] *@
             @if (TempData["Error"] is string error)
             {
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -105,19 +135,23 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
                 </div>
             }
+            @* Тук се визуализира съдържанието на текущия изглед *@
             @RenderBody()
         </main>
     </div>
 
+    @* Футър с авторско право (динамична година) и връзка към страницата за поверителност *@
     <footer class="footer volt-footer">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
             <span>&copy; @DateTime.Now.Year VoltRide — електрически тротинетки</span>
             <a class="link-light text-decoration-none" asp-controller="Home" asp-action="Privacy">Поверителност</a>
         </div>
     </footer>
+    @* Зареждане на JS: jQuery, Bootstrap bundle и собствения скрипт на сайта *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Място за секцията „Scripts" на конкретните изгледи (не е задължителна) *@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

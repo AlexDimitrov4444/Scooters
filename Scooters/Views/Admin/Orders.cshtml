@@ -1,10 +1,15 @@
-﻿@model List<Scooters.Models.Order>
+﻿@* Изглед на страницата с всички поръчки в админ панела.
+   @model указва, че изгледът получава списък с поръчки (List<Scooters.Models.Order>). *@
+@model List<Scooters.Models.Order>
 @{
+    // ViewData съдържа номера на текущата страница (Page) и общия брой страници (TotalPages)
+    // за пагинацията; при липса на стойности се използва 1.
     ViewData["Title"] = "Всички поръчки";
     var page       = (int)(ViewData["Page"]       ?? 1);
     var totalPages = (int)(ViewData["TotalPages"] ?? 1);
 }
 
+@* Навигационни бутони на админ панела. Активната страница (Поръчки) е с btn-dark. *@
 <div class="d-flex gap-2 mb-4 flex-wrap">
     <a href="/Admin" class="btn btn-outline-secondary btn-sm">🏠 Дашборд</a>
     <a asp-controller="Admin" asp-action="Orders"   class="btn btn-dark btn-sm">📋 Поръчки</a>
@@ -12,8 +17,10 @@
     <a asp-controller="Admin" asp-action="Users"    class="btn btn-outline-secondary btn-sm">👥 Потребители</a>
 </div>
 
+@* Заглавие на страницата. *@
 <h2 class="mb-4">📋 Всички поръчки</h2>
 
+@* Таблица с всички поръчки (по страници) — колони: номер, клиент, дата, статус, сума, действия. *@
 <div class="card shadow-sm">
     <div class="card-body p-0">
         <table class="table table-hover mb-0">
@@ -30,7 +37,9 @@
             <tbody>
                 @foreach (var order in Model)
                 {
+                    // Кратък номер — първите 8 символа от Id-то на поръчката, с главни букви.
                     var shortId = order.Id.ToString().Substring(0, 8).ToUpper();
+                    // Съответствие между статус и цвят на badge (bc) и етикет (lbl).
                     var (bc, lbl) = order.Status switch
                     {
                         Scooters.Models.OrderStatus.Pending    => ("secondary", "Изчакваща"),
@@ -40,6 +49,7 @@
                         Scooters.Models.OrderStatus.Cancelled  => ("danger",    "Отказана"),
                         _                                      => ("secondary", "Неизвестен")
                     };
+                    @* Ред с данните за конкретната поръчка. *@
                     <tr>
                         <td class="ps-3 fw-semibold">#@shortId</td>
                         <td>@(order.User?.FullName ?? "—")</td>
@@ -57,19 +67,23 @@
     </div>
 </div>
 
+@* Пагинация — показва се само когато има повече от една страница (totalPages > 1). *@
 @if (totalPages > 1)
 {
     <nav class="mt-3">
         <ul class="pagination">
+            @* Бутон „назад“ — дезактивиран, когато сме на първа страница. *@
             <li class="page-item @(page <= 1 ? "disabled" : "")">
                 <a class="page-link" asp-controller="Admin" asp-action="Orders" asp-route-page="@(page - 1)">←</a>
             </li>
+            @* Генерира бутон за всяка страница; текущата е активна (active). *@
             @for (int i = 1; i <= totalPages; i++)
             {
                 <li class="page-item @(i == page ? "active" : "")">
                     <a class="page-link" asp-controller="Admin" asp-action="Orders" asp-route-page="@i">@i</a>
                 </li>
             }
+            @* Бутон „напред“ — дезактивиран, когато сме на последната страница. *@
             <li class="page-item @(page >= totalPages ? "disabled" : "")">
                 <a class="page-link" asp-controller="Admin" asp-action="Orders" asp-route-page="@(page + 1)">→</a>
             </li>

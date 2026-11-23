@@ -1,33 +1,45 @@
+@* Изглед на страницата за вход в системата.
+   @model указва типа на модела LoginViewModel (имейл, парола и „запомни ме“). *@
 @model LoginViewModel
 @{
+    // Заглавие на страницата, показвано в таба на браузъра.
     ViewData["Title"] = "Вход";
 }
 
+@* Центриране на формата за вход в средата на страницата. *@
 <div class="row justify-content-center">
     <div class="col-md-5">
         <div class="card auth-card shadow">
             <div class="card-body p-4">
                 <h1 class="h3 mb-2">Вход</h1>
                 <p class="text-muted">Влезте, за да добавяте и управлявате тротинетки.</p>
+                @* POST форма за вход към действието Login. *@
                 <form asp-action="Login" method="post">
+                    @* Скрито поле, пазещо URL-а, към който да се върнем след успешен вход. *@
                     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                    @* Обобщение на грешките от валидацията на самия модел. *@
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    @* Поле за имейл с етикет и съобщение за грешка при валидация. *@
                     <div class="mb-3">
                         <label asp-for="Email" class="form-label"></label>
                         <input asp-for="Email" class="form-control" autocomplete="username" />
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
+                    @* Поле за парола; автодовършването е зададено за текуща парола. *@
                     <div class="mb-3">
                         <label asp-for="Password" class="form-label"></label>
                         <input asp-for="Password" class="form-control" autocomplete="current-password" />
                         <span asp-validation-for="Password" class="text-danger"></span>
                     </div>
+                    @* Чекбокс „запомни ме“ за задържане на сесията. *@
                     <div class="form-check mb-3">
                         <input asp-for="RememberMe" class="form-check-input" />
                         <label asp-for="RememberMe" class="form-check-label"></label>
                     </div>
+                    @* Бутон за подаване на формата за вход. *@
                     <button type="submit" class="btn btn-warning w-100">Вход</button>
                 </form>
+                @* Връзка към страницата за регистрация за потребители без акаунт. *@
                 <p class="mt-3 mb-0">
                     Нямате акаунт? <a asp-action="Register">Регистрация</a>
                 </p>
@@ -37,6 +49,7 @@
     </div>
 </div>
 
+@* Секция Scripts: зарежда частичния изглед с клиентска jQuery валидация. *@
 @section Scripts {
     @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }

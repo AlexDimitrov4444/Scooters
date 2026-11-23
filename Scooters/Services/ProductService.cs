@@ -21,28 +21,49 @@ namespace Scooters.Services
             _context = context;
         }
 
+        // Връща списък с продукти с опционално търсене и сортиране.
+        // Параметри:
+        //   search — низ за търсене по име или описание (без значение от регистъра);
+        //   sort   — ключ за подредба: "price_asc", "price_desc", "range", "speed",
+        //            или при липса/друга стойност — подредба по име.
+        // Връща List<Product> — вече филтриран и сортиран списък.
+        // Методът е асинхронен: първо тегли данните от базата, после ги обработва в паметта.
         public async Task<List<Product>> GetAllProductsAsync(string? search = null, string? sort = null)
         {
-            var query = _context.Products.AsQueryable();
+            // Зареждаме всички продукти от базата, след което филтрираме и сортираме на клиента.
+            // Причини: SQLite не поддържа ORDER BY върху decimal (Price се съхранява като TEXT)
+            // и търсенето през Contains е чувствително към регистъра (вкл. кирилица),
+            // затова използваме LINQ to Objects след ToListAsync().
+            var products = await _context.Products.ToListAsync();
 
+            // Ако е подадена дума за търсене — филтрираме по име или описание.
+            // StringComparison.OrdinalIgnoreCase => търсенето игнорира главни/малки букви.
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                query = query.Where(p =>
-                    p.Name.Contains(term) ||
-                    (p.Description != null && p.Description.Contains(term)));
+                products = products
+                    .Where(p =>
+                        p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        (p.Description != null && p.Description.Contains(term, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
             }
 
-            query = sort switch
+            // Сортираме според ключа "sort":
+            //   "price_asc"  — цена възходящо;
+            //   "price_desc" — цена низходящо;
+            //   "range"      — пробег (RangeKm) низходящо;
+            //   "speed"      — максимална скорост (MaxSpeedKmh) низходящо;
+            //   друго/липсва — по име възходящо (по подразбиране).
+            products = sort switch
             {
-                "price_asc" => query.OrderBy(p => p.Price),
-                "price_desc" => query.OrderByDescending(p => p.Price),
-                "range" => query.OrderByDescending(p => p.RangeKm),
-                "speed" => query.OrderByDescending(p => p.MaxSpeedKmh),
-                _ => query.OrderBy(p => p.Name)
+                "price_asc" => products.OrderBy(p => p.Price).ToList(),
+                "price_desc" => products.OrderByDescending(p => p.Price).ToList(),
+                "range" => products.OrderByDescending(p => p.RangeKm).ToList(),
+                "speed" => products.OrderByDescending(p => p.MaxSpeedKmh).ToList(),
+                _ => products.OrderBy(p => p.Name).ToList()
             };
 
-            return await query.ToListAsync();
+            return products;
         }
 
         // Синхронна версия — връща всички продукти (използва се когато async не е нужен)

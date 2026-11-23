@@ -1,0 +1,23 @@
+﻿@* ============================================================================
+   Изглед за грешка 404 (NotFound) — показва се, когато търсеният адрес не съществува.
+   Няма @model — страницата е статична.
+   ============================================================================ *@
+@{
+    // Заглавие на страницата — показва се в <title> чрез _Layout.cshtml
+    ViewData["Title"] = "Страницата не е намерена";
+}
+
+@* Центриран блок с едър емоджи-знак и номер на грешката *@
+<div class="text-center py-5">
+    <div style="font-size:6rem; line-height:1;">🔍</div>
+    <h1 class="display-4 fw-bold mt-3" style="color:#a78bfa;">404</h1>
+    <h2 class="h4 mb-3">Страницата не е намерена</h2>
+    <p class="text-muted mb-4">
+        Адресът, който търсите, не съществува или е бил преместен.
+    </p>
+    @* Бутони за връщане към началото и към каталога *@
+    <div class="d-flex justify-content-center gap-3">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">🏠 Начало</a>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary">🛴 Каталог</a>
+    </div>
+</div>
