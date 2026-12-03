@@ -99,6 +99,28 @@ namespace Scooters.Data
                 context.Users.Add(admin);
             }
 
+            // Изтриваме временни / невалидни поръчки (тестови данни), чиито полета не преминават
+            // новите правила за валидация. Зареждаме ги в паметта, защото Regex.IsMatch не може да се
+            // преведе в SQL от EF Core. Критерии за изтриване:
+            //  - името или градът съдържат символи различни от букви/интервали/тирета;
+            //  - адресът е под 5 символа или съдържа невалидни символи.
+            // (Телефонът вече е long и е валидиран чрез [Range], затова не се проверява тук.)
+            var allOrders = context.Orders.ToList();
+            var invalidOrders = allOrders
+                .Where(o => System.Text.RegularExpressions.Regex.IsMatch(o.FullName, @"[^А-Яа-яA-Za-z\s\-]")
+                         || System.Text.RegularExpressions.Regex.IsMatch(o.City, @"[^А-Яа-яA-Za-z\s\-]")
+                         || o.Address.Length < 5
+                         || System.Text.RegularExpressions.Regex.IsMatch(o.Address, @"[^А-Яа-яA-Za-z0-9\s\.,\-№]"))
+                .ToList();
+
+            if (invalidOrders.Any())
+            {
+                // Изтриваме свързаните артикули първо и самите поръчки
+                var invalidOrderIds = invalidOrders.Select(o => o.Id).ToList();
+                context.OrderItems.RemoveRange(context.OrderItems.Where(oi => invalidOrderIds.Contains(oi.OrderId)));
+                context.Orders.RemoveRange(invalidOrders);
+            }
+
             // Записваме всички промени в базата данни
             context.SaveChanges();
         }

@@ -41,15 +41,25 @@
                     <dt class="col-sm-4">Макс. скорост</dt>
                     <dd class="col-sm-8">@Model.MaxSpeedKmh км/ч</dd>
                 </dl>
+                @* Ред с действия върху продукта *@
+                <div class="mt-auto d-flex flex-wrap gap-1 mt-4">
+                    @* Форма за добавяне в кошницата (Cart/AddToCart) със скрит productId и анти-фалшификационен токен *@
+                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning">🛒 Кошница</button>
+                    </form>
 
-                @* Линк за връщане към каталога (Product/Index) *@
-                <a class="btn btn-dark mt-4" asp-action="Index">Назад към каталога</a>
-                @* Само за Admin: бутон към редакцията на този продукт (Product/Edit с id) *@
-                @if (User.IsInRole("Admin"))
-                {
-                    <a class="btn btn-warning mt-4 ms-2"
-                       asp-action="Edit" asp-route-id="@Model.Id">Редакция</a>
+                    @* Линк за връщане към каталога (Product/Index) *@
+                    <a class="btn btn-dark" asp-action="Index">Назад към каталога</a>
+                
+                    @* Само за Admin: бутон към редакцията на този продукт (Product/Edit с id) *@
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-warning mt-4 ms-2"
+                           asp-action="Edit" asp-route-id="@Model.Id">Редакция</a>
                 }
+                </div>
             </div>
         </div>
     </div>

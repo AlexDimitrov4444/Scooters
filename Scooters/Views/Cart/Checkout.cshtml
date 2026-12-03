@@ -15,24 +15,33 @@
                     🚚 Данни за доставка
                 </div>
                 <div class="card-body">
+                    <!-- Име — само букви, интервали и тирета (кирилица + латиница) -->
                     <div class="mb-3">
                         <label asp-for="FullName" class="form-label"></label>
-                        <input asp-for="FullName" class="form-control" placeholder="Иван Иванов" />
+                        <input asp-for="FullName" class="form-control" placeholder="Иван Иванов"
+                               pattern="^[А-Яа-яA-Za-z\s\-]+$" title="Само букви, интервали и тирета." />
                         <span asp-validation-for="FullName" class="text-danger small"></span>
                     </div>
+                    <!-- Телефон — само цяло число (long), 7–15 цифри -->
                     <div class="mb-3">
                         <label asp-for="Phone" class="form-label"></label>
-                        <input asp-for="Phone" class="form-control" placeholder="+359 88 888 8888" />
+                        <input asp-for="Phone" class="form-control" placeholder="0888888888"
+                               type="number" inputmode="numeric" min="1000000" max="999999999999999"
+                               title="Само цифри, между 7 и 15 символа." />
                         <span asp-validation-for="Phone" class="text-danger small"></span>
                     </div>
+                    <!-- Град — само букви, интервали и тирета -->
                     <div class="mb-3">
                         <label asp-for="City" class="form-label"></label>
-                        <input asp-for="City" class="form-control" placeholder="София" />
+                        <input asp-for="City" class="form-control" placeholder="София"
+                               pattern="^[А-Яа-яA-Za-z\s\-]+$" title="Само букви, интервали и тирета." />
                         <span asp-validation-for="City" class="text-danger small"></span>
                     </div>
+                    <!-- Адрес — букви, цифри, интервали, запетая, точка, тире, № -->
                     <div class="mb-3">
                         <label asp-for="Address" class="form-label"></label>
-                        <input asp-for="Address" class="form-control" placeholder="ул. Витоша 1, ап. 5" />
+                        <input asp-for="Address" class="form-control" placeholder="ул. Витоша 1, ап. 5"
+                               pattern="^[А-Яа-яA-Za-z0-9\s\.,\-№]+$" title="Букви, цифри, интервали, запетая, точка, тире, №." />
                         <span asp-validation-for="Address" class="text-danger small"></span>
                     </div>
                 </div>
