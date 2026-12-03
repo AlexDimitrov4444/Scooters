@@ -22,26 +22,31 @@
                                pattern="^[А-Яа-яA-Za-z\s\-]+$" title="Само букви, интервали и тирета." />
                         <span asp-validation-for="FullName" class="text-danger small"></span>
                     </div>
-                    <!-- Телефон — само цяло число (long), 7–15 цифри -->
+                    <!-- Телефон — 0… или +359…, само цифри (и + в началото) -->
                     <div class="mb-3">
                         <label asp-for="Phone" class="form-label"></label>
-                        <input asp-for="Phone" class="form-control" placeholder="0888888888"
-                               type="number" inputmode="numeric" min="1000000" max="999999999999999"
-                               title="Само цифри, между 7 и 15 символа." />
+                        <input asp-for="Phone" class="form-control" placeholder="0888888888 или +359888888888"
+                               type="tel" inputmode="tel" maxlength="16" autocomplete="tel"
+                               pattern="@DeliveryValidation.PhonePattern"
+                               title="@DeliveryValidation.PhoneMessage"
+                               oninput="var v=this.value.replace(/[^0-9+]/g,''); var p=v.charAt(0)==='+'; this.value=(p?'+':'')+v.replace(/\+/g,'');" />
                         <span asp-validation-for="Phone" class="text-danger small"></span>
                     </div>
-                    <!-- Град — само букви, интервали и тирета -->
+                    <!-- Град — кирилица или латиница, с главна буква, без смесване на азбуки -->
                     <div class="mb-3">
                         <label asp-for="City" class="form-label"></label>
-                        <input asp-for="City" class="form-control" placeholder="София"
-                               pattern="^[А-Яа-яA-Za-z\s\-]+$" title="Само букви, интервали и тирета." />
+                        <input asp-for="City" class="form-control" placeholder="Пловдив или Plovdiv"
+                               pattern="@DeliveryValidation.CityPattern"
+                               title="@DeliveryValidation.CityMessage" />
                         <span asp-validation-for="City" class="text-danger small"></span>
                     </div>
-                    <!-- Адрес — букви, цифри, интервали, запетая, точка, тире, № -->
+                    <!-- Адрес — кирилица или латиница, с тип улица, име с главна буква и номер -->
                     <div class="mb-3">
                         <label asp-for="Address" class="form-label"></label>
-                        <input asp-for="Address" class="form-control" placeholder="ул. Витоша 1, ап. 5"
-                               pattern="^[А-Яа-яA-Za-z0-9\s\.,\-№]+$" title="Букви, цифри, интервали, запетая, точка, тире, №." />
+                        <input asp-for="Address" class="form-control" placeholder="ул. Витоша 1, бл. 5 / ul. Vitosha 1, bl. 5"
+                               pattern="@DeliveryValidation.AddressPattern"
+                               title="@DeliveryValidation.AddressMessage" />
+                        <div class="form-text">Пример: ул. Витоша 1, бл. 5, ап. 12 или ul. Vitosha 1, bl. 5, ap. 12</div>
                         <span asp-validation-for="Address" class="text-danger small"></span>
                     </div>
                 </div>

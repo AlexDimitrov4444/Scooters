@@ -1,0 +1,19 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,89): error CS1001: Identifier expected [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,89): error CS1002: ; expected [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,89): error CS1010: Newline in constant [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,91): error CS1002: ; expected [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+
+Build FAILED.
+
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,89): error CS1001: Identifier expected [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,89): error CS1002: ; expected [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,89): error CS1010: Newline in constant [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+C:\Users\Students\MVC\MVC\Scooters\Controllers\AccountController.cs(90,91): error CS1002: ; expected [C:\Users\Students\MVC\MVC\Scooters\Scooters.csproj]
+    0 Warning(s)
+    4 Error(s)
+
+Time Elapsed 00:00:01.78
+
+Workload updates are available. Run `dotnet workload list` for more information.
