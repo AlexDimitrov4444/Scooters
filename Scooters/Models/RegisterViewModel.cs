@@ -9,9 +9,11 @@ namespace Scooters.Models
         // Име на потребителя
         // [DisplayName] задава етикет "Име"; [Required] — задължително поле;
         // [StringLength] — дължина между 2 и 100 символа
+        // [RegularExpression] — само букви (кирилица и латиница), интервали и тирета
         [DisplayName("Име")]
         [Required(ErrorMessage = "Името е задължително")]
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Името трябва да е между 2 и 100 символа")]
+        [RegularExpression(@"^[А-Яа-яA-Za-z\s\-]+$", ErrorMessage = "Името може да съдържа само букви, интервали и тирета")]
         public string FullName { get; set; } = string.Empty;
 
         // Имейл на потребителя
@@ -24,10 +26,14 @@ namespace Scooters.Models
 
         // Парола на потребителя
         // [DisplayName] задава етикет "Парола"; [Required] — задължително поле;
-        // [StringLength] — минимум 6 символа; [DataType(DataType.Password)] — поле за парола (скрити символи)
+        // [StringLength] — минимум 8 символа за по-добра сигурност;
+        // [RegularExpression] — изисква поне една главна буква, една цифра и един специален символ
+        // [DataType(DataType.Password)] — поле за парола (скрити символи)
         [DisplayName("Парола")]
         [Required(ErrorMessage = "Паролата е задължителна")]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "Паролата трябва да е поне 6 символа")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Паролата трябва да е поне 8 символа")]
+        [RegularExpression(@"^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$", 
+            ErrorMessage = "Паролата трябва да съдържа поне една главна буква, една цифра и един специален символ (@$!%*?&#)")]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
 

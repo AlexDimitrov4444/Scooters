@@ -68,6 +68,37 @@ namespace Scooters.Controllers
             return View(order);
         }
 
+        // POST /Account/DeleteOrder/{id} — изтрива поръчка само ако е в статус Pending
+        // и принадлежи на текущия потребител.
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteOrder(Guid id)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Guid.TryParse(userIdStr, out var userId);
+
+            var order = await _context.Orders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.Id == id && o.UserId == userId);
+
+            if (order == null)
+                return NotFound();
+
+            if (order.Status != OrderStatus.Pending)
+            {
+                TempData["Error"] = "Може да изтриете само поръчки в статус „Изчакваща“.";
+                return RedirectToAction(nameof(Orders));
+            }
+
+            _context.OrderItems.RemoveRange(order.Items);
+            _context.Orders.Remove(order);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Поръчка #{order.Id.ToString().Substring(0, 8).ToUpper()} беше изтрита успешно.";
+            return RedirectToAction(nameof(Orders));
+        }
+
         // GET /Account/Login — показва формата за вход (достъпна анонимно).
         // returnUrl се запазва, за да върне потребителя към исканата страница след вход.
         [HttpGet]

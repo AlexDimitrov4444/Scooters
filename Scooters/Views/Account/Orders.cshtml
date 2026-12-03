@@ -2,14 +2,11 @@
    @model указва, че изгледът получава списък с поръчки (List<Scooters.Models.Order>). *@
 @model List<Scooters.Models.Order>
 @{
-    // Заглавие на страницата, показвано в таба на браузъра.
     ViewData["Title"] = "Моите поръчки";
 }
 
-@* Заглавие на страницата. *@
 <h2 class="mb-4">📦 Моите поръчки</h2>
 
-@* Ако потребителят няма поръчки, показваме съобщение и връзка към каталога с продукти. *@
 @if (!Model.Any())
 {
     <div class="alert alert-info">
@@ -19,7 +16,6 @@
 }
 else
 {
-    @* Таблица с поръчките на потребителя — номер, дата, статус, сума и връзка към детайли. *@
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <table class="table table-hover mb-0">
@@ -29,21 +25,18 @@ else
                         <th>Дата</th>
                         <th>Статус</th>
                         <th class="text-end">Сума</th>
-                        <th class="text-center">Детайли</th>
+                        <th class="text-center">Действия</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var order in Model)
                     {
-                        // Кратък номер — първите 8 символа от Id-то на поръчката, с главни букви.
                         var shortId = order.Id.ToString().Substring(0, 8).ToUpper();
-                        @* Ред с данните за поръчката. *@
                         <tr>
                             <td class="ps-3 fw-semibold">#@shortId</td>
                             <td>@order.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
                             <td>
                                 @{
-                                    // Съответствие между статус и цвят на badge (badgeClass) и етикет (label).
                                     var (badgeClass, label) = order.Status switch
                                     {
                                         Scooters.Models.OrderStatus.Pending    => ("secondary", "Изчакваща"),
@@ -58,9 +51,19 @@ else
                             </td>
                             <td class="text-end">@order.Total.ToString("F2") €</td>
                             <td class="text-center">
-                                @* Връзка към детайлите на конкретната поръчка в потребителския акаунт. *@
                                 <a asp-controller="Account" asp-action="OrderDetails" asp-route-id="@order.Id"
-                                   class="btn btn-sm btn-outline-primary">Виж</a>
+                                   class="btn btn-sm btn-outline-primary me-1">Виж</a>
+
+                                @* Бутонът за изтриване се показва само за поръчки в статус Pending *@
+                                @if (order.Status == Scooters.Models.OrderStatus.Pending)
+                                {
+                                    <form asp-controller="Account" asp-action="DeleteOrder" asp-route-id="@order.Id"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Сигурни ли сте, че искате да изтриете поръчка #@shortId?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+                                    </form>
+                                }
                             </td>
                         </tr>
                     }
