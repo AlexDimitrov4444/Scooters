@@ -132,10 +132,20 @@ namespace Scooters.Controllers
             // Нормализираме входа (без интервали, с малки букви)
             var normalizedInput = model.Email.Trim().ToLowerInvariant();
             
-            // Търсим потребител по Email ИЛИ FullName
-            var user = await _context.Users.FirstOrDefaultAsync(u => 
-                u.Email == normalizedInput || 
-                u.FullName.ToLower() == normalizedInput);
+            // Търсим потребител по Email (точно съвпадение) ИЛИ по FullName (case-insensitive)
+            // Зареждаме потребителите и правим case-insensitive сравнение в паметта,
+            // защото SQLite не поддържа ToLower() в LINQ queries за кирилица
+            var user = await _context.Users
+                .Where(u => u.Email == normalizedInput)
+                .FirstOrDefaultAsync();
+            
+            // Ако не е намерен по email, търсим по FullName
+            if (user == null)
+            {
+                var allUsers = await _context.Users.ToListAsync();
+                user = allUsers.FirstOrDefault(u => 
+                    u.FullName.Trim().Equals(model.Email.Trim(), StringComparison.OrdinalIgnoreCase));
+            }
             
             // Потребител с такъв имейл/име не съществува
             if (user == null)
