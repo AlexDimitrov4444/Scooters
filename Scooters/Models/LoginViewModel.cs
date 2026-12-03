@@ -9,9 +9,9 @@ namespace Scooters.Models
         // Имейл на потребителя
         // [DisplayName] задава етикет "Имейл"; [Required] — полето е задължително;
         // [EmailAddress] — стойността трябва да е валиден имейл адрес
-        [DisplayName("Имейл")]
-        [Required(ErrorMessage = "Имейлът е задължителен")]
-        [EmailAddress(ErrorMessage = "Въведете валиден имейл")]
+        [DisplayName("Имейл или име")]
+        [Required(ErrorMessage = "Имейлът или името е задължително")]
+        // Премахнато EmailAddress validation - сега приема Email ИЛИ FullName
         public string Email { get; set; } = string.Empty;
 
         // Парола на потребителя

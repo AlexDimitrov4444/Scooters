@@ -129,13 +129,18 @@ namespace Scooters.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            // Нормализираме имейла (без интервали, с малки букви) преди търсене
-            var normalizedEmail = model.Email.Trim().ToLowerInvariant();
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
-            // Потребител с такъв имейл не съществува
+            // Нормализираме входа (без интервали, с малки букви)
+            var normalizedInput = model.Email.Trim().ToLowerInvariant();
+            
+            // Търсим потребител по Email ИЛИ FullName
+            var user = await _context.Users.FirstOrDefaultAsync(u => 
+                u.Email == normalizedInput || 
+                u.FullName.ToLower() == normalizedInput);
+            
+            // Потребител с такъв имейл/име не съществува
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Невалиден имейл или парола.");
+                ModelState.AddModelError(string.Empty, "Невалиден имейл/име или парола.");
                 return View(model);
             }
 
@@ -143,7 +148,7 @@ namespace Scooters.Controllers
             var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
             if (result == PasswordVerificationResult.Failed)
             {
-                ModelState.AddModelError(string.Empty, "Невалиден имейл или парола.");
+                ModelState.AddModelError(string.Empty, "Невалиден имейл/име или парола.");
                 return View(model);
             }
 
